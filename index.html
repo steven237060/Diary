@@ -8,6 +8,8 @@
   <meta name="apple-mobile-web-app-title" content="Дневник" />
   <meta name="mobile-web-app-capable" content="yes" />
   <meta id="themeColorMeta" name="theme-color" content="#f7f5f0" />
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="apple-touch-icon" href="./icon-192.png" />
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%237c3aed'/%3E%3Cpath d='M18 46V18a4 4 0 0 1 4-4h24v36H22a4 4 0 0 0 0 8h24' fill='none' stroke='%23fff' stroke-width='4' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E" />
   <title>Личный дневник</title>
   <style>
@@ -1582,6 +1584,11 @@
       updateLiveClock();
       setInterval(updateLiveClock, 15000);
       showLockScreen();
+      if ('serviceWorker' in navigator) {
+        window.addEventListener('load', () => {
+          navigator.serviceWorker.register('./sw.js').catch(() => {});
+        });
+      }
     })();
   </script>
 </body>
