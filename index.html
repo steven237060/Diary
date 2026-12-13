@@ -1,0 +1,1588 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="Дневник" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta id="themeColorMeta" name="theme-color" content="#f7f5f0" />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%237c3aed'/%3E%3Cpath d='M18 46V18a4 4 0 0 1 4-4h24v36H22a4 4 0 0 0 0 8h24' fill='none' stroke='%23fff' stroke-width='4' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E" />
+  <title>Личный дневник</title>
+  <style>
+    :root {
+      --bg: #f7f5f0;
+      --surface: #ffffff;
+      --surface-2: #f0ede6;
+      --text: #1f1e1b;
+      --text-muted: #6e6a61;
+      --border: #e4dfd5;
+      --accent: #7c3aed;
+      --accent-hover: #6d28d9;
+      --danger: #d9383a;
+      --danger-bg: #fdecec;
+      --rec: #e03131;
+      --rec-bg: #fff0f0;
+      --shadow: 0 2px 10px rgba(20, 18, 12, 0.06);
+      --radius: 16px;
+    }
+
+    [data-theme="dark"] {
+      --bg: #141413;
+      --surface: #1e1e1c;
+      --surface-2: #282825;
+      --text: #f2f0ea;
+      --text-muted: #9e9a90;
+      --border: #32312d;
+      --accent: #8b5cf6;
+      --accent-hover: #a78bfa;
+      --danger: #f05252;
+      --danger-bg: #3a1c1c;
+      --rec: #ff5b5b;
+      --rec-bg: #3b1919;
+      --shadow: 0 2px 12px rgba(0, 0, 0, 0.35);
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      font-size: 16px;
+      line-height: 1.5;
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    .app {
+      max-width: 680px;
+      margin: 0 auto;
+      padding: calc(16px + env(safe-area-inset-top)) calc(16px + env(safe-area-inset-right)) calc(80px + env(safe-area-inset-bottom)) calc(16px + env(safe-area-inset-left));
+    }
+
+    .app.hidden {
+      display: none;
+    }
+
+    /* Lock Screen */
+    .lock-screen {
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+
+    .lock-screen.hidden {
+      display: none;
+    }
+
+    .lock-card {
+      width: 100%;
+      max-width: 380px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      box-shadow: var(--shadow);
+      padding: 28px 22px;
+      text-align: center;
+    }
+
+    .lock-icon {
+      width: 56px;
+      height: 56px;
+      border-radius: 16px;
+      background: color-mix(in srgb, var(--accent) 14%, transparent);
+      color: var(--accent);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 14px;
+    }
+
+    .lock-card h1 {
+      margin: 0 0 6px;
+      font-size: 20px;
+      font-weight: 700;
+    }
+
+    .lock-card p {
+      margin: 0 0 18px;
+      font-size: 14px;
+      color: var(--text-muted);
+    }
+
+    .lock-input {
+      width: 100%;
+      height: 46px;
+      padding: 0 14px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--text);
+      font-family: inherit;
+      font-size: 16px;
+      text-align: center;
+      letter-spacing: 0.12em;
+      outline: none;
+      margin-bottom: 10px;
+    }
+
+    .lock-input:focus {
+      border-color: var(--accent);
+    }
+
+    .lock-error {
+      color: var(--danger);
+      font-size: 13px;
+      min-height: 18px;
+      margin-bottom: 10px;
+    }
+
+    .lock-actions {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .brand-icon {
+      width: 36px;
+      height: 36px;
+      border-radius: 10px;
+      background: var(--accent);
+      color: #fff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .brand h1 {
+      margin: 0;
+      font-size: 20px;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .icon-btn {
+      width: 42px;
+      height: 42px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: background 0.15s ease, border-color 0.15s ease;
+    }
+
+    .icon-btn:hover {
+      background: var(--surface-2);
+    }
+
+    .tabs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+      background: var(--surface-2);
+      padding: 4px;
+      border-radius: 14px;
+      margin-bottom: 16px;
+    }
+
+    .tab-btn {
+      height: 40px;
+      border: none;
+      border-radius: 10px;
+      background: transparent;
+      color: var(--text-muted);
+      font-family: inherit;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      transition: background 0.15s ease, color 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    .tab-btn.active {
+      background: var(--surface);
+      color: var(--text);
+      box-shadow: 0 1px 4px rgba(0, 0, 0, 0.08);
+    }
+
+    .tab-badge {
+      font-size: 12px;
+      padding: 1px 7px;
+      border-radius: 999px;
+      background: var(--surface-2);
+      color: var(--text-muted);
+    }
+
+    .tab-btn.active .tab-badge {
+      background: color-mix(in srgb, var(--accent) 14%, transparent);
+      color: var(--accent);
+    }
+
+    .view-panel {
+      display: none;
+    }
+
+    .view-panel.active {
+      display: block;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      padding: 16px;
+      margin-bottom: 18px;
+    }
+
+    .composer-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .auto-date {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--accent);
+      background: color-mix(in srgb, var(--accent) 10%, transparent);
+      padding: 5px 10px;
+      border-radius: 999px;
+    }
+
+    .entry-textarea {
+      width: 100%;
+      min-height: 150px;
+      resize: vertical;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px 14px;
+      font-family: inherit;
+      font-size: 16px;
+      line-height: 1.55;
+      color: var(--text);
+      background: var(--bg);
+      outline: none;
+      transition: border-color 0.15s ease;
+    }
+
+    .entry-textarea:focus {
+      border-color: var(--accent);
+    }
+
+    .interim-box {
+      display: none;
+      margin-top: 8px;
+      padding: 8px 12px;
+      border-radius: 10px;
+      background: var(--rec-bg);
+      border: 1px dashed var(--rec);
+      color: var(--text);
+      font-size: 14px;
+    }
+
+    .interim-box.active {
+      display: block;
+    }
+
+    .composer-actions {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 12px;
+    }
+
+    .save-group {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-left: auto;
+    }
+
+    .btn {
+      height: 44px;
+      padding: 0 16px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text);
+      font-family: inherit;
+      font-size: 14px;
+      font-weight: 600;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      cursor: pointer;
+      transition: background 0.15s ease, transform 0.1s ease, border-color 0.15s ease;
+      white-space: nowrap;
+    }
+
+    .btn:active {
+      transform: scale(0.98);
+    }
+
+    .btn-primary {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #fff;
+      padding: 0 20px;
+    }
+
+    .btn-primary:hover {
+      background: var(--accent-hover);
+    }
+
+    .btn-ghost {
+      background: transparent;
+      border-color: transparent;
+      color: var(--text-muted);
+      padding: 0 10px;
+      display: none;
+    }
+
+    .btn-ghost.visible {
+      display: inline-flex;
+    }
+
+    .btn-recording {
+      background: var(--rec-bg);
+      border-color: var(--rec);
+      color: var(--rec);
+      animation: pulse 1.4s infinite;
+    }
+
+    .btn-danger-soft {
+      background: var(--danger-bg);
+      border-color: transparent;
+      color: var(--danger);
+      height: 44px;
+      padding: 0 16px;
+      font-size: 14px;
+    }
+
+    @keyframes pulse {
+      0% { box-shadow: 0 0 0 0 rgba(224, 49, 49, 0.35); }
+      70% { box-shadow: 0 0 0 8px rgba(224, 49, 49, 0); }
+      100% { box-shadow: 0 0 0 0 rgba(224, 49, 49, 0); }
+    }
+
+    .section-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin: 4px 2px 10px;
+    }
+
+    .section-title {
+      font-size: 13px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--text-muted);
+      margin: 0;
+    }
+
+    .link-btn {
+      border: none;
+      background: transparent;
+      color: var(--accent);
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      padding: 4px 6px;
+    }
+
+    .toolbar {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 14px;
+      flex-wrap: wrap;
+    }
+
+    .search-wrap {
+      position: relative;
+      flex: 1;
+      min-width: 180px;
+    }
+
+    .search-icon {
+      position: absolute;
+      left: 12px;
+      top: 50%;
+      transform: translateY(-50%);
+      color: var(--text-muted);
+      pointer-events: none;
+    }
+
+    .search-input {
+      width: 100%;
+      height: 42px;
+      padding: 0 12px 0 36px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      font-family: inherit;
+      font-size: 14px;
+      outline: none;
+    }
+
+    .search-input:focus {
+      border-color: var(--accent);
+    }
+
+    .date-filter {
+      height: 42px;
+      padding: 0 10px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      font-family: inherit;
+      font-size: 13px;
+      outline: none;
+    }
+
+    .entries-list {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .entry-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 14px 16px;
+      box-shadow: var(--shadow);
+    }
+
+    .entry-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+
+    .entry-date {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text-muted);
+    }
+
+    .entry-actions {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .entry-mini-btn {
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      padding: 6px 8px;
+      border-radius: 8px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .entry-mini-btn:hover {
+      background: var(--surface-2);
+      color: var(--text);
+    }
+
+    .entry-mini-btn.delete:hover {
+      background: var(--danger-bg);
+      color: var(--danger);
+    }
+
+    .entry-body {
+      white-space: pre-wrap;
+      word-break: break-word;
+      font-size: 15px;
+      line-height: 1.55;
+      color: var(--text);
+    }
+
+    .empty-state {
+      text-align: center;
+      padding: 36px 20px;
+      color: var(--text-muted);
+      background: var(--surface);
+      border: 1px dashed var(--border);
+      border-radius: var(--radius);
+    }
+
+    .empty-state p {
+      margin: 6px 0 0;
+      font-size: 14px;
+    }
+
+    .modal-backdrop {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.45);
+      z-index: 100;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal {
+      width: 100%;
+      max-width: 420px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px;
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.25);
+    }
+
+    .modal h2 {
+      margin: 0 0 8px;
+      font-size: 18px;
+    }
+
+    .modal p {
+      margin: 0 0 16px;
+      font-size: 14px;
+      color: var(--text-muted);
+    }
+
+    .modal-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .modal-footer {
+      display: flex;
+      justify-content: flex-end;
+      gap: 8px;
+      margin-top: 16px;
+    }
+
+    .toast {
+      position: fixed;
+      bottom: calc(20px + env(safe-area-inset-bottom));
+      left: 50%;
+      transform: translateX(-50%) translateY(20px);
+      background: var(--text);
+      color: var(--bg);
+      padding: 10px 16px;
+      border-radius: 999px;
+      font-size: 14px;
+      font-weight: 500;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s ease, transform 0.2s ease;
+      z-index: 200;
+      max-width: calc(100vw - 32px);
+      text-align: center;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    .hidden-input {
+      display: none;
+    }
+  </style>
+</head>
+<body>
+  <!-- Lock / Setup Screen -->
+  <div id="lockScreen" class="lock-screen hidden">
+    <div class="lock-card">
+      <div class="lock-icon" aria-hidden="true">
+        <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/>
+        </svg>
+      </div>
+      <h1 id="lockTitle">Личный дневник</h1>
+      <p id="lockSubtitle">Введите пароль для входа</p>
+      <input id="pinInput" class="lock-input" type="password" inputmode="numeric" autocomplete="current-password" placeholder="Пароль или PIN" />
+      <input id="pinConfirmInput" class="lock-input" type="password" inputmode="numeric" autocomplete="new-password" placeholder="Повторите пароль" style="display:none;" />
+      <div id="lockError" class="lock-error"></div>
+      <div class="lock-actions">
+        <button id="unlockBtn" class="btn btn-primary" type="button">Войти</button>
+        <button id="bioUnlockBtn" class="btn" type="button" style="display:none;">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 10a2 2 0 0 0-2 2c0 1.02-.1 2.51-.26 4"/><path d="M14 13.12c0 2.38 0 6.38-1 8.88"/><path d="M17.29 21.02c.12-.6.43-2.3.5-3.02"/><path d="M2 12a10 10 0 0 1 18-6"/><path d="M2 16h.01"/><path d="M21.8 16c.2-2 .131-5.354 0-6"/><path d="M5 19.5C5.5 18 6 15 6 12a6 6 0 0 1 .34-2"/><path d="M8.65 22c.21-.66.45-1.32.57-2"/><path d="M9 6.8a6 6 0 0 1 9 5.2v2"/>
+          </svg>
+          <span>Войти по отпечатку / Face ID</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Main App -->
+  <div id="mainApp" class="app hidden">
+    <header class="header">
+      <div class="brand">
+        <div class="brand-icon" aria-hidden="true">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20"/>
+          </svg>
+        </div>
+        <h1>Личный дневник</h1>
+      </div>
+      <div class="header-actions">
+        <button id="lockNowBtn" class="icon-btn" type="button" title="Заблокировать" aria-label="Заблокировать">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/>
+          </svg>
+        </button>
+        <button id="themeBtn" class="icon-btn" type="button" title="Сменить тему" aria-label="Сменить тему">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/>
+          </svg>
+        </button>
+        <button id="backupBtn" class="icon-btn" type="button" title="Настройки и копия" aria-label="Настройки и копия">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/>
+          </svg>
+        </button>
+      </div>
+    </header>
+
+    <nav class="tabs" aria-label="Разделы дневника">
+      <button id="tabWrite" class="tab-btn active" type="button">Новая запись</button>
+      <button id="tabAll" class="tab-btn" type="button">
+        <span>Все записи</span>
+        <span id="tabCountBadge" class="tab-badge">0</span>
+      </button>
+    </nav>
+
+    <section id="panelWrite" class="view-panel active" aria-label="Новая запись">
+      <div class="card">
+        <div class="composer-top">
+          <div id="liveDate" class="auto-date" title="Автоматическая дата и время">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/>
+            </svg>
+            <span id="liveDateText"></span>
+          </div>
+        </div>
+
+        <textarea id="entryText" class="entry-textarea" placeholder="Напишите мысль или нажмите «Диктовать»..."></textarea>
+
+        <div id="interimBox" class="interim-box"></div>
+
+        <div class="composer-actions">
+          <button id="dictateBtn" class="btn" type="button">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="22"/>
+            </svg>
+            <span id="dictateLabel">Диктовать</span>
+          </button>
+
+          <div class="save-group">
+            <button id="cancelEditBtn" class="btn btn-ghost" type="button">Отмена</button>
+            <button id="saveBtn" class="btn btn-primary" type="button">Сохранить</button>
+          </div>
+        </div>
+      </div>
+
+      <div id="recentSection">
+        <div class="section-head">
+          <h2 class="section-title">Последние записи</h2>
+          <button id="seeAllLink" class="link-btn" type="button">Открыть все →</button>
+        </div>
+        <div id="recentList" class="entries-list"></div>
+      </div>
+    </section>
+
+    <section id="panelAll" class="view-panel" aria-label="Все записи">
+      <div class="toolbar">
+        <div class="search-wrap">
+          <svg class="search-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/>
+          </svg>
+          <input id="searchInput" class="search-input" type="search" placeholder="Поиск по тексту..." />
+        </div>
+        <input id="dateFilter" class="date-filter" type="date" aria-label="Фильтр по дате" title="Фильтр по дате" />
+        <button id="clearFiltersBtn" class="btn btn-ghost" style="height:42px;" type="button">Сброс</button>
+      </div>
+
+      <main id="allEntriesList" class="entries-list"></main>
+    </section>
+  </div>
+
+  <!-- Backup & Security Modal -->
+  <div id="backupModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="backupTitle">
+    <div class="modal">
+      <h2 id="backupTitle">Защита и резервная копия</h2>
+      <p>Все записи зашифрованы (AES-256) и хранятся только в памяти этого браузера.</p>
+      <div class="modal-stack">
+        <button id="toggleBioBtn" class="btn" type="button">Включить вход по отпечатку / Face ID</button>
+        <button id="exportTxtBtn" class="btn btn-primary" type="button">Скачать все записи (TXT)</button>
+        <button id="exportJsonBtn" class="btn" type="button">Скачать резервную копию (JSON)</button>
+        <button id="importBtn" class="btn" type="button">Загрузить из JSON</button>
+        <input id="importFile" class="hidden-input" type="file" accept=".json,application/json" />
+      </div>
+      <div class="modal-footer">
+        <button id="closeBackupBtn" class="btn" type="button">Закрыть</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Delete Confirm Modal -->
+  <div id="deleteModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="deleteTitle">
+    <div class="modal">
+      <h2 id="deleteTitle">Удалить запись?</h2>
+      <p>Запись будет удалена из локальной памяти без возможности восстановления.</p>
+      <div class="modal-footer">
+        <button id="cancelDeleteBtn" class="btn" type="button">Отмена</button>
+        <button id="confirmDeleteBtn" class="btn btn-danger-soft" type="button">Удалить</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    (function () {
+      const ENC_STORAGE_KEY = 'personal_diary_enc_v2';
+      const LEGACY_STORAGE_KEY = 'personal_diary_entries_v1';
+      const SALT_KEY = 'personal_diary_salt_v2';
+      const VERIFY_KEY = 'personal_diary_verify_v2';
+      const BIO_CRED_KEY = 'personal_diary_bio_cred_v2';
+      const THEME_KEY = 'personal_diary_theme_v1';
+      const KEY_DB_NAME = 'personal_diary_keys_v2';
+      const KEY_STORE = 'keys';
+
+      const lockScreen = document.getElementById('lockScreen');
+      const mainApp = document.getElementById('mainApp');
+      const lockTitle = document.getElementById('lockTitle');
+      const lockSubtitle = document.getElementById('lockSubtitle');
+      const pinInput = document.getElementById('pinInput');
+      const pinConfirmInput = document.getElementById('pinConfirmInput');
+      const lockError = document.getElementById('lockError');
+      const unlockBtn = document.getElementById('unlockBtn');
+      const bioUnlockBtn = document.getElementById('bioUnlockBtn');
+      const lockNowBtn = document.getElementById('lockNowBtn');
+      const toggleBioBtn = document.getElementById('toggleBioBtn');
+
+      const tabWrite = document.getElementById('tabWrite');
+      const tabAll = document.getElementById('tabAll');
+      const tabCountBadge = document.getElementById('tabCountBadge');
+      const panelWrite = document.getElementById('panelWrite');
+      const panelAll = document.getElementById('panelAll');
+
+      const liveDateText = document.getElementById('liveDateText');
+      const entryTextEl = document.getElementById('entryText');
+      const interimBox = document.getElementById('interimBox');
+      const dictateBtn = document.getElementById('dictateBtn');
+      const dictateLabel = document.getElementById('dictateLabel');
+      const cancelEditBtn = document.getElementById('cancelEditBtn');
+      const saveBtn = document.getElementById('saveBtn');
+
+      const recentSection = document.getElementById('recentSection');
+      const recentList = document.getElementById('recentList');
+      const seeAllLink = document.getElementById('seeAllLink');
+
+      const searchInput = document.getElementById('searchInput');
+      const dateFilter = document.getElementById('dateFilter');
+      const clearFiltersBtn = document.getElementById('clearFiltersBtn');
+      const allEntriesList = document.getElementById('allEntriesList');
+
+      const themeBtn = document.getElementById('themeBtn');
+      const themeColorMeta = document.getElementById('themeColorMeta');
+      const backupBtn = document.getElementById('backupBtn');
+      const backupModal = document.getElementById('backupModal');
+      const closeBackupBtn = document.getElementById('closeBackupBtn');
+      const exportJsonBtn = document.getElementById('exportJsonBtn');
+      const exportTxtBtn = document.getElementById('exportTxtBtn');
+      const importBtn = document.getElementById('importBtn');
+      const importFile = document.getElementById('importFile');
+      const deleteModal = document.getElementById('deleteModal');
+      const cancelDeleteBtn = document.getElementById('cancelDeleteBtn');
+      const confirmDeleteBtn = document.getElementById('confirmDeleteBtn');
+      const toastEl = document.getElementById('toast');
+
+      let entries = [];
+      let editingId = null;
+      let pendingDeleteId = null;
+      let recognition = null;
+      let isDictating = false;
+      let activeCryptoKey = null;
+      let isSetupMode = false;
+
+      function showToast(msg) {
+        toastEl.textContent = msg;
+        toastEl.classList.add('show');
+        clearTimeout(showToast._t);
+        showToast._t = setTimeout(() => toastEl.classList.remove('show'), 2800);
+      }
+
+      function safeGetStorage(key, fallback) {
+        try {
+          const val = localStorage.getItem(key);
+          return val !== null ? val : fallback;
+        } catch (e) {
+          return fallback;
+        }
+      }
+
+      function safeSetStorage(key, val) {
+        try {
+          localStorage.setItem(key, val);
+          return true;
+        } catch (e) {
+          return false;
+        }
+      }
+
+      function bufToB64(buf) {
+        const bytes = new Uint8Array(buf);
+        let bin = '';
+        for (let i = 0; i < bytes.length; i++) bin += String.fromCharCode(bytes[i]);
+        return btoa(bin);
+      }
+
+      function b64ToBuf(b64) {
+        const bin = atob(b64);
+        const bytes = new Uint8Array(bin.length);
+        for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+        return bytes;
+      }
+
+      // Non-extractable CryptoKey storage in IndexedDB for Biometric unlock
+      function openKeyDB() {
+        return new Promise((resolve, reject) => {
+          if (!window.indexedDB) return reject(new Error('no idb'));
+          const req = indexedDB.open(KEY_DB_NAME, 1);
+          req.onupgradeneeded = () => {
+            if (!req.result.objectStoreNames.contains(KEY_STORE)) {
+              req.result.createObjectStore(KEY_STORE);
+            }
+          };
+          req.onsuccess = () => resolve(req.result);
+          req.onerror = () => reject(req.error);
+        });
+      }
+
+      async function saveBioKey(key) {
+        const db = await openKeyDB();
+        await new Promise((resolve, reject) => {
+          const tx = db.transaction(KEY_STORE, 'readwrite');
+          tx.objectStore(KEY_STORE).put(key, 'aes_key');
+          tx.oncomplete = resolve;
+          tx.onerror = () => reject(tx.error);
+        });
+      }
+
+      async function loadBioKey() {
+        const db = await openKeyDB();
+        return await new Promise((resolve, reject) => {
+          const tx = db.transaction(KEY_STORE, 'readonly');
+          const req = tx.objectStore(KEY_STORE).get('aes_key');
+          req.onsuccess = () => resolve(req.result || null);
+          req.onerror = () => reject(req.error);
+        });
+      }
+
+      async function clearBioKey() {
+        try {
+          const db = await openKeyDB();
+          await new Promise((resolve) => {
+            const tx = db.transaction(KEY_STORE, 'readwrite');
+            tx.objectStore(KEY_STORE).delete('aes_key');
+            tx.oncomplete = resolve;
+            tx.onerror = resolve;
+          });
+        } catch (e) {}
+      }
+
+      async function deriveAesKey(pin, saltBytes) {
+        const enc = new TextEncoder();
+        const baseKey = await crypto.subtle.importKey(
+          'raw',
+          enc.encode(pin),
+          'PBKDF2',
+          false,
+          ['deriveKey']
+        );
+        return await crypto.subtle.deriveKey(
+          { name: 'PBKDF2', salt: saltBytes, iterations: 120000, hash: 'SHA-256' },
+          baseKey,
+          { name: 'AES-GCM', length: 256 },
+          false,
+          ['encrypt', 'decrypt']
+        );
+      }
+
+      async function encryptText(key, plainText) {
+        const iv = crypto.getRandomValues(new Uint8Array(12));
+        const enc = new TextEncoder();
+        const cipher = await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, key, enc.encode(plainText));
+        return JSON.stringify({ iv: bufToB64(iv), data: bufToB64(cipher) });
+      }
+
+      async function decryptText(key, payloadStr) {
+        const payload = JSON.parse(payloadStr);
+        const iv = b64ToBuf(payload.iv);
+        const data = b64ToBuf(payload.data);
+        const plainBuf = await crypto.subtle.decrypt({ name: 'AES-GCM', iv }, key, data);
+        return new TextDecoder().decode(plainBuf);
+      }
+
+      async function persistEntries() {
+        if (!activeCryptoKey) return;
+        try {
+          const cipherStr = await encryptText(activeCryptoKey, JSON.stringify(entries));
+          const ok = safeSetStorage(ENC_STORAGE_KEY, cipherStr);
+          if (!ok) showToast('Память браузера переполнена — скачайте копию');
+        } catch (e) {
+          showToast('Ошибка шифрования данных');
+        }
+      }
+
+      async function loadDecryptedEntries() {
+        const cipherStr = safeGetStorage(ENC_STORAGE_KEY, '');
+        if (cipherStr) {
+          const jsonStr = await decryptText(activeCryptoKey, cipherStr);
+          const parsed = JSON.parse(jsonStr);
+          entries = Array.isArray(parsed) ? parsed : [];
+        } else {
+          // Migrate any legacy unencrypted entries
+          const legacyRaw = safeGetStorage(LEGACY_STORAGE_KEY, '');
+          if (legacyRaw) {
+            try {
+              const parsed = JSON.parse(legacyRaw);
+              entries = Array.isArray(parsed) ? parsed : [];
+            } catch (e) {
+              entries = [];
+            }
+            await persistEntries();
+            try { localStorage.removeItem(LEGACY_STORAGE_KEY); } catch (e) {}
+          } else {
+            entries = [];
+          }
+        }
+      }
+
+      function updateBioButtonState() {
+        const hasBio = Boolean(safeGetStorage(BIO_CRED_KEY, ''));
+        toggleBioBtn.textContent = hasBio
+          ? 'Отключить вход по отпечатку / Face ID'
+          : 'Включить вход по отпечатку / Face ID';
+      }
+
+      async function enableBiometrics() {
+        if (!window.PublicKeyCredential || !navigator.credentials) {
+          showToast('Отпечаток доступен только после загрузки на HTTPS-сайт');
+          return false;
+        }
+        try {
+          const available = await PublicKeyCredential.isUserVerifyingPlatformAuthenticatorAvailable();
+          if (!available) {
+            showToast('На этом устройстве биометрия в браузере недоступна');
+            return false;
+          }
+          const challenge = crypto.getRandomValues(new Uint8Array(32));
+          const userId = crypto.getRandomValues(new Uint8Array(16));
+          const cred = await navigator.credentials.create({
+            publicKey: {
+              challenge,
+              rp: { name: 'Личный дневник' },
+              user: { id: userId, name: 'diary-owner', displayName: 'Владелец дневника' },
+              pubKeyCredParams: [{ type: 'public-key', alg: -7 }, { type: 'public-key', alg: -257 }],
+              authenticatorSelection: { authenticatorAttachment: 'platform', userVerification: 'required' },
+              timeout: 60000
+            }
+          });
+          if (cred && cred.rawId && activeCryptoKey) {
+            await saveBioKey(activeCryptoKey);
+            safeSetStorage(BIO_CRED_KEY, bufToB64(cred.rawId));
+            updateBioButtonState();
+            showToast('Вход по отпечатку включён');
+            return true;
+          }
+        } catch (err) {
+          showToast('Не удалось подключить отпечаток (нужен HTTPS)');
+        }
+        return false;
+      }
+
+      async function tryBiometricUnlock() {
+        const credB64 = safeGetStorage(BIO_CRED_KEY, '');
+        if (!credB64 || !window.PublicKeyCredential || !navigator.credentials) return;
+        lockError.textContent = '';
+        try {
+          const challenge = crypto.getRandomValues(new Uint8Array(32));
+          const assertion = await navigator.credentials.get({
+            publicKey: {
+              challenge,
+              allowCredentials: [{ id: b64ToBuf(credB64), type: 'public-key' }],
+              userVerification: 'required',
+              timeout: 60000
+            }
+          });
+          if (assertion) {
+            const key = await loadBioKey();
+            if (!key) {
+              lockError.textContent = 'Введите пароль для восстановления отпечатка';
+              return;
+            }
+            activeCryptoKey = key;
+            await loadDecryptedEntries();
+            enterApp();
+          }
+        } catch (err) {
+          lockError.textContent = 'Отпечаток не распознан или отменён. Введите пароль.';
+        }
+      }
+
+      function enterApp() {
+        pinInput.value = '';
+        pinConfirmInput.value = '';
+        lockError.textContent = '';
+        lockScreen.classList.add('hidden');
+        mainApp.classList.remove('hidden');
+        updateBioButtonState();
+        renderEntries();
+      }
+
+      function lockApp() {
+        if (isDictating) stopDictation();
+        activeCryptoKey = null;
+        entries = [];
+        recentList.innerHTML = '';
+        allEntriesList.innerHTML = '';
+        backupModal.classList.remove('open');
+        deleteModal.classList.remove('open');
+        mainApp.classList.add('hidden');
+        showLockScreen();
+      }
+
+      function showLockScreen() {
+        const hasVerify = Boolean(safeGetStorage(VERIFY_KEY, ''));
+        isSetupMode = !hasVerify;
+        lockError.textContent = '';
+        pinInput.value = '';
+        pinConfirmInput.value = '';
+
+        if (isSetupMode) {
+          lockTitle.textContent = 'Защита дневника';
+          lockSubtitle.textContent = 'Придумайте пароль или PIN-код, чтобы никто не смог прочитать записи';
+          pinConfirmInput.style.display = 'block';
+          unlockBtn.textContent = 'Создать и войти';
+          bioUnlockBtn.style.display = 'none';
+        } else {
+          lockTitle.textContent = 'Дневник закрыт';
+          lockSubtitle.textContent = 'Введите пароль или используйте отпечаток';
+          pinConfirmInput.style.display = 'none';
+          unlockBtn.textContent = 'Войти';
+          const hasBio = Boolean(safeGetStorage(BIO_CRED_KEY, ''));
+          bioUnlockBtn.style.display = hasBio ? 'inline-flex' : 'none';
+        }
+        lockScreen.classList.remove('hidden');
+      }
+
+      async function handlePinSubmit() {
+        lockError.textContent = '';
+        const pin = pinInput.value.trim();
+        if (pin.length < 4) {
+          lockError.textContent = 'Минимум 4 символа';
+          return;
+        }
+
+        if (isSetupMode) {
+          const confirmPin = pinConfirmInput.value.trim();
+          if (pin !== confirmPin) {
+            lockError.textContent = 'Пароли не совпадают';
+            return;
+          }
+          const salt = crypto.getRandomValues(new Uint8Array(16));
+          const key = await deriveAesKey(pin, salt);
+          const verifyToken = await encryptText(key, 'DIARY_OK');
+          safeSetStorage(SALT_KEY, bufToB64(salt));
+          safeSetStorage(VERIFY_KEY, verifyToken);
+          activeCryptoKey = key;
+          await loadDecryptedEntries();
+          enterApp();
+          showToast('Защита включена. Отпечаток можно добавить в настройках (↓)');
+        } else {
+          const saltB64 = safeGetStorage(SALT_KEY, '');
+          const verifyToken = safeGetStorage(VERIFY_KEY, '');
+          try {
+            const key = await deriveAesKey(pin, b64ToBuf(saltB64));
+            const check = await decryptText(key, verifyToken);
+            if (check !== 'DIARY_OK') throw new Error('bad');
+            activeCryptoKey = key;
+            await loadDecryptedEntries();
+            enterApp();
+          } catch (e) {
+            lockError.textContent = 'Неверный пароль';
+            pinInput.select();
+          }
+        }
+      }
+
+      function formatDateTime(ts) {
+        const d = new Date(ts);
+        const now = new Date();
+        const startOfToday = new Date(now.getFullYear(), now.getMonth(), now.getDate()).getTime();
+        const startOfEntry = new Date(d.getFullYear(), d.getMonth(), d.getDate()).getTime();
+        const diffDays = Math.round((startOfToday - startOfEntry) / 86400000);
+
+        const days = ['Вс', 'Пн', 'Вт', 'Ср', 'Чт', 'Пт', 'Сб'];
+        const pad = (n) => String(n).padStart(2, '0');
+        const timeStr = `${pad(d.getHours())}:${pad(d.getMinutes())}`;
+        const dateStr = `${pad(d.getDate())}.${pad(d.getMonth() + 1)}.${d.getFullYear()}`;
+
+        if (diffDays === 0) return `Сегодня, ${dateStr} · ${timeStr}`;
+        if (diffDays === 1) return `Вчера, ${dateStr} · ${timeStr}`;
+        return `${days[d.getDay()]}, ${dateStr} · ${timeStr}`;
+      }
+
+      function toIsoDate(ts) {
+        const d = new Date(ts);
+        const pad = (n) => String(n).padStart(2, '0');
+        return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+      }
+
+      function updateLiveClock() {
+        liveDateText.textContent = formatDateTime(Date.now());
+      }
+
+      function switchTab(tab) {
+        if (tab === 'all') {
+          tabWrite.classList.remove('active');
+          tabAll.classList.add('active');
+          panelWrite.classList.remove('active');
+          panelAll.classList.add('active');
+        } else {
+          tabAll.classList.remove('active');
+          tabWrite.classList.add('active');
+          panelAll.classList.remove('active');
+          panelWrite.classList.add('active');
+        }
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      }
+
+      function buildEntryCard(item) {
+        const card = document.createElement('article');
+        card.className = 'entry-card';
+
+        const header = document.createElement('div');
+        header.className = 'entry-header';
+
+        const dateEl = document.createElement('span');
+        dateEl.className = 'entry-date';
+        dateEl.textContent = formatDateTime(item.createdAt) + (item.updatedAt ? ' (ред.)' : '');
+
+        const actions = document.createElement('div');
+        actions.className = 'entry-actions';
+
+        const editBtn = document.createElement('button');
+        editBtn.className = 'entry-mini-btn';
+        editBtn.type = 'button';
+        editBtn.textContent = 'Изменить';
+        editBtn.addEventListener('click', () => startEdit(item.id));
+
+        const delBtn = document.createElement('button');
+        delBtn.className = 'entry-mini-btn delete';
+        delBtn.type = 'button';
+        delBtn.textContent = 'Удалить';
+        delBtn.addEventListener('click', () => askDelete(item.id));
+
+        actions.appendChild(editBtn);
+        actions.appendChild(delBtn);
+        header.appendChild(dateEl);
+        header.appendChild(actions);
+        card.appendChild(header);
+
+        const body = document.createElement('div');
+        body.className = 'entry-body';
+        body.textContent = item.text || '';
+        card.appendChild(body);
+
+        return card;
+      }
+
+      function renderEntries() {
+        tabCountBadge.textContent = String(entries.length);
+
+        recentList.innerHTML = '';
+        if (entries.length === 0) {
+          recentSection.style.display = 'none';
+        } else {
+          recentSection.style.display = 'block';
+          entries.slice(0, 3).forEach((item) => {
+            recentList.appendChild(buildEntryCard(item));
+          });
+        }
+
+        const q = searchInput.value.trim().toLowerCase();
+        const selectedDate = dateFilter.value;
+        clearFiltersBtn.classList.toggle('visible', Boolean(q || selectedDate));
+
+        const filtered = entries.filter((item) => {
+          if (selectedDate && toIsoDate(item.createdAt) !== selectedDate) return false;
+          if (!q) return true;
+          const dateStr = formatDateTime(item.createdAt).toLowerCase();
+          return (item.text || '').toLowerCase().includes(q) || dateStr.includes(q);
+        });
+
+        allEntriesList.innerHTML = '';
+        if (filtered.length === 0) {
+          const empty = document.createElement('div');
+          empty.className = 'empty-state';
+          empty.innerHTML = (q || selectedDate)
+            ? '<strong>Ничего не найдено</strong><p>Попробуйте изменить поиск или сбросить дату.</p>'
+            : '<strong>Пока нет записей</strong><p>Напишите первую мысль на вкладке «Новая запись» — дата подставится автоматически.</p>';
+          allEntriesList.appendChild(empty);
+          return;
+        }
+
+        filtered.forEach((item) => {
+          allEntriesList.appendChild(buildEntryCard(item));
+        });
+      }
+
+      function clearComposer() {
+        entryTextEl.value = '';
+        editingId = null;
+        cancelEditBtn.classList.remove('visible');
+        saveBtn.textContent = 'Сохранить';
+      }
+
+      function startEdit(id) {
+        const item = entries.find((e) => e.id === id);
+        if (!item) return;
+        editingId = id;
+        entryTextEl.value = item.text || '';
+        cancelEditBtn.classList.add('visible');
+        saveBtn.textContent = 'Обновить';
+        switchTab('write');
+        entryTextEl.focus();
+      }
+
+      function askDelete(id) {
+        pendingDeleteId = id;
+        deleteModal.classList.add('open');
+      }
+
+      async function saveEntry() {
+        if (isDictating) stopDictation();
+
+        const text = entryTextEl.value.trim();
+        if (!text) {
+          showToast('Напишите или надиктуйте текст записи');
+          return;
+        }
+
+        if (editingId) {
+          const idx = entries.findIndex((e) => e.id === editingId);
+          if (idx !== -1) {
+            entries[idx].text = text;
+            entries[idx].updatedAt = Date.now();
+          }
+          showToast('Запись обновлена');
+        } else {
+          entries.unshift({
+            id: 'e_' + Date.now() + '_' + Math.random().toString(36).slice(2, 7),
+            createdAt: Date.now(),
+            text: text
+          });
+          showToast('Запись сохранена');
+        }
+
+        await persistEntries();
+        clearComposer();
+        renderEntries();
+      }
+
+      function startDictation() {
+        const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
+        if (!SpeechRec) {
+          showToast('Диктовка в браузере недоступна — используйте микрофон на клавиатуре телефона');
+          return;
+        }
+
+        try {
+          recognition = new SpeechRec();
+          recognition.lang = 'ru-RU';
+          recognition.continuous = true;
+          recognition.interimResults = true;
+          let processedIndex = 0;
+
+          recognition.onstart = () => {
+            isDictating = true;
+            dictateBtn.classList.add('btn-recording');
+            dictateLabel.textContent = 'Стоп';
+            interimBox.textContent = 'Слушаю...';
+            interimBox.classList.add('active');
+          };
+
+          recognition.onresult = (event) => {
+            let interim = '';
+            let finalChunk = '';
+            const startIdx = Math.max(processedIndex, event.resultIndex || 0);
+            for (let i = startIdx; i < event.results.length; i++) {
+              const transcript = event.results[i][0].transcript;
+              if (event.results[i].isFinal) {
+                finalChunk += transcript + ' ';
+                processedIndex = i + 1;
+              } else {
+                interim += transcript;
+              }
+            }
+            if (finalChunk.trim()) {
+              const cur = entryTextEl.value;
+              const sep = cur && !cur.endsWith(' ') && !cur.endsWith('\n') ? ' ' : '';
+              entryTextEl.value = cur + sep + finalChunk.trim();
+            }
+            interimBox.textContent = interim ? 'Распознаю: ' + interim : 'Слушаю...';
+          };
+
+          recognition.onerror = (event) => {
+            if (event.error === 'not-allowed' || event.error === 'service-not-allowed') {
+              showToast('Нет доступа к микрофону. Разрешите доступ в настройках браузера.');
+            } else if (event.error !== 'aborted' && event.error !== 'no-speech') {
+              showToast('Ошибка диктовки: ' + event.error);
+            }
+            stopDictation();
+          };
+
+          recognition.onend = () => {
+            if (isDictating) stopDictation();
+          };
+
+          recognition.start();
+        } catch (err) {
+          showToast('Не удалось запустить диктовку');
+          stopDictation();
+        }
+      }
+
+      function stopDictation() {
+        isDictating = false;
+        dictateBtn.classList.remove('btn-recording');
+        dictateLabel.textContent = 'Диктовать';
+        interimBox.classList.remove('active');
+        interimBox.textContent = '';
+        if (recognition) {
+          try { recognition.stop(); } catch (e) {}
+          recognition = null;
+        }
+      }
+
+      function applyTheme(theme) {
+        if (theme === 'dark') {
+          document.documentElement.setAttribute('data-theme', 'dark');
+          if (themeColorMeta) themeColorMeta.setAttribute('content', '#141413');
+        } else {
+          document.documentElement.removeAttribute('data-theme');
+          if (themeColorMeta) themeColorMeta.setAttribute('content', '#f7f5f0');
+        }
+      }
+
+      function downloadFile(content, filename, mime) {
+        const blob = new Blob([content], { type: mime });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = filename;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        setTimeout(() => URL.revokeObjectURL(url), 1000);
+      }
+
+      unlockBtn.addEventListener('click', handlePinSubmit);
+      pinInput.addEventListener('keydown', (e) => { if (e.key === 'Enter') handlePinSubmit(); });
+      pinConfirmInput.addEventListener('keydown', (e) => { if (e.key === 'Enter') handlePinSubmit(); });
+      bioUnlockBtn.addEventListener('click', tryBiometricUnlock);
+      lockNowBtn.addEventListener('click', lockApp);
+
+      toggleBioBtn.addEventListener('click', async () => {
+        const hasBio = Boolean(safeGetStorage(BIO_CRED_KEY, ''));
+        if (hasBio) {
+          try { localStorage.removeItem(BIO_CRED_KEY); } catch (e) {}
+          await clearBioKey();
+          updateBioButtonState();
+          showToast('Вход по отпечатку отключён');
+        } else {
+          await enableBiometrics();
+        }
+      });
+
+      tabWrite.addEventListener('click', () => switchTab('write'));
+      tabAll.addEventListener('click', () => switchTab('all'));
+      seeAllLink.addEventListener('click', () => switchTab('all'));
+
+      dictateBtn.addEventListener('click', () => {
+        if (isDictating) stopDictation();
+        else startDictation();
+      });
+
+      cancelEditBtn.addEventListener('click', clearComposer);
+      saveBtn.addEventListener('click', saveEntry);
+      searchInput.addEventListener('input', renderEntries);
+      dateFilter.addEventListener('change', renderEntries);
+      clearFiltersBtn.addEventListener('click', () => {
+        searchInput.value = '';
+        dateFilter.value = '';
+        renderEntries();
+      });
+
+      themeBtn.addEventListener('click', () => {
+        const isDark = document.documentElement.getAttribute('data-theme') === 'dark';
+        const next = isDark ? 'light' : 'dark';
+        applyTheme(next);
+        safeSetStorage(THEME_KEY, next);
+      });
+
+      backupBtn.addEventListener('click', () => {
+        updateBioButtonState();
+        backupModal.classList.add('open');
+      });
+      closeBackupBtn.addEventListener('click', () => backupModal.classList.remove('open'));
+      backupModal.addEventListener('click', (e) => {
+        if (e.target === backupModal) backupModal.classList.remove('open');
+      });
+
+      exportJsonBtn.addEventListener('click', () => {
+        const dateTag = new Date().toISOString().slice(0, 10);
+        const clean = entries.map((e) => ({ id: e.id, createdAt: e.createdAt, updatedAt: e.updatedAt, text: e.text }));
+        downloadFile(JSON.stringify(clean, null, 2), `diary-${dateTag}.json`, 'application/json');
+        showToast('Копия JSON скачана');
+      });
+
+      exportTxtBtn.addEventListener('click', () => {
+        const dateTag = new Date().toISOString().slice(0, 10);
+        const txt = entries.map((e) => `${formatDateTime(e.createdAt)}\n${e.text || ''}\n`).join('\n---\n\n');
+        downloadFile(txt || 'Записей пока нет.', `diary-${dateTag}.txt`, 'text/plain;charset=utf-8');
+        showToast('Текст TXT скачан');
+      });
+
+      importBtn.addEventListener('click', () => importFile.click());
+
+      importFile.addEventListener('change', (e) => {
+        const file = e.target.files && e.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = async () => {
+          try {
+            const imported = JSON.parse(reader.result);
+            if (!Array.isArray(imported)) throw new Error('bad format');
+            const existingIds = new Set(entries.map((x) => x.id));
+            let added = 0;
+            imported.forEach((item) => {
+              if (item && item.id && item.createdAt && item.text && !existingIds.has(item.id)) {
+                entries.push({
+                  id: item.id,
+                  createdAt: item.createdAt,
+                  updatedAt: item.updatedAt,
+                  text: item.text
+                });
+                existingIds.add(item.id);
+                added++;
+              }
+            });
+            entries.sort((a, b) => b.createdAt - a.createdAt);
+            await persistEntries();
+            renderEntries();
+            backupModal.classList.remove('open');
+            showToast(`Импортировано записей: ${added}`);
+          } catch (err) {
+            showToast('Неверный формат файла');
+          }
+          importFile.value = '';
+        };
+        reader.readAsText(file);
+      });
+
+      cancelDeleteBtn.addEventListener('click', () => {
+        pendingDeleteId = null;
+        deleteModal.classList.remove('open');
+      });
+
+      confirmDeleteBtn.addEventListener('click', async () => {
+        if (pendingDeleteId) {
+          entries = entries.filter((e) => e.id !== pendingDeleteId);
+          if (editingId === pendingDeleteId) clearComposer();
+          await persistEntries();
+          renderEntries();
+          showToast('Запись удалена');
+        }
+        pendingDeleteId = null;
+        deleteModal.classList.remove('open');
+      });
+
+      deleteModal.addEventListener('click', (e) => {
+        if (e.target === deleteModal) {
+          pendingDeleteId = null;
+          deleteModal.classList.remove('open');
+        }
+      });
+
+      const savedTheme = safeGetStorage(THEME_KEY, 'light');
+      applyTheme(savedTheme);
+      updateLiveClock();
+      setInterval(updateLiveClock, 15000);
+      showLockScreen();
+    })();
+  </script>
+</body>
+</html>
